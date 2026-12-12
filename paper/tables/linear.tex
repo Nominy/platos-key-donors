@@ -1,0 +1,13 @@
+\begin{tabular}{lcccccccccccc}
+\toprule
+ & \multicolumn{3}{c}{SmolLM3-3B $\rightarrow$ Qwen2.5-3B} & \multicolumn{3}{c}{Qwen2.5-3B $\rightarrow$ SmolLM3-3B} & \multicolumn{3}{c}{Falcon3-3B $\rightarrow$ Qwen2.5-3B} & \multicolumn{3}{c}{Qwen2.5-3B $\rightarrow$ Falcon3-3B} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10} \cmidrule(lr){11-13}
+Donor & probe \checkmark & probe $\times$ & agree & probe \checkmark & probe $\times$ & agree & probe \checkmark & probe $\times$ & agree & probe \checkmark & probe $\times$ & agree \\
+\midrule
+Other LLM, in-context key & 0.733 & 0.324 & 0.716 & 0.646 & 0.385 & 0.636 & 0.647 & 0.357 & 0.646 & 0.653 & 0.389 & 0.640 \\
+Wikipedia text PPMI-SVD & 0.743 & 0.187 & 0.762 & 0.682 & 0.159 & 0.725 & 0.739 & 0.242 & 0.744 & 0.679 & 0.230 & 0.703 \\
+Wikipedia link-graph SVD & 0.719 & 0.204 & 0.743 & 0.663 & 0.113 & 0.736 & 0.700 & 0.232 & 0.719 & 0.626 & 0.169 & 0.681 \\
+Wikidata SVD & 0.752 & 0.081 & 0.808 & 0.688 & 0.071 & 0.769 & 0.685 & 0.076 & 0.761 & 0.596 & 0.124 & 0.685 \\
+Self-swap (ceiling) & 0.769 & 0.513 & 0.685 & 0.706 & 0.521 & 0.634 & 0.718 & 0.635 & 0.610 & 0.593 & 0.558 & 0.540 \\
+\bottomrule
+\end{tabular}

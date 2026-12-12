@@ -1,0 +1,20 @@
+\begin{tabular}{lccccccccc}
+\toprule
+ & & \multicolumn{4}{c}{SmolLM3-3B $\rightarrow$ Qwen2.5-3B} & \multicolumn{4}{c}{Qwen2.5-3B $\rightarrow$ SmolLM3-3B} \\
+\cmidrule(lr){3-6} \cmidrule(lr){7-10}
+Donor & GD & micro & 95\% CI & macro & hi-card & micro & 95\% CI & macro & hi-card \\
+\midrule
+Self-swap (ceiling) & -- & 0.693 & 0.65--0.73 & 0.690 & 0.592 & 0.647 & 0.61--0.69 & 0.698 & 0.555 \\
+Other LLM, in-context key & yes & 0.607 & 0.56--0.65 & 0.547 & 0.513 & 0.564 & 0.52--0.60 & 0.546 & 0.467 \\
+Other LLM, subject-only key & yes & 0.583 & 0.54--0.62 & 0.508 & 0.499 & 0.541 & 0.50--0.58 & 0.509 & 0.440 \\
+\midrule
+Wikipedia text PPMI-SVD & no & 0.591 & 0.55--0.63 & 0.482 & 0.503 & 0.539 & 0.50--0.58 & 0.413 & 0.461 \\
+Wikipedia link-graph SVD & no & 0.559 & 0.52--0.60 & 0.437 & 0.476 & 0.483 & 0.44--0.52 & 0.403 & 0.390 \\
+Wikidata SVD & no & 0.528 & 0.48--0.57 & 0.382 & 0.447 & 0.482 & 0.44--0.52 & 0.388 & 0.391 \\
+Wikidata SVD, benchmark properties removed & no & 0.374 & 0.33--0.42 & 0.263 & 0.293 & 0.341 & 0.30--0.38 & 0.254 & 0.237 \\
+GloVe 6B (mean of word vectors) & shallow & 0.390 & 0.35--0.43 & 0.295 & 0.336 & 0.343 & 0.30--0.38 & 0.282 & 0.294 \\
+\midrule
+Relation centroid (type only) & -- & 0.119 & 0.09--0.15 & 0.081 & 0.054 & 0.106 & 0.08--0.13 & 0.091 & 0.050 \\
+Random codes & -- & 0.051 & 0.04--0.07 & 0.039 & 0.031 & 0.075 & 0.06--0.10 & 0.055 & 0.050 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,15 @@
+\begin{tabular}{lcccc}
+\toprule
+Donor & SmolLM3-3B $\rightarrow$ Qwen2.5-3B & Qwen2.5-3B $\rightarrow$ SmolLM3-3B & Falcon3-3B $\rightarrow$ Qwen2.5-3B & Qwen2.5-3B $\rightarrow$ Falcon3-3B \\
+\midrule
+Other LLM, in-context key & 71/217 (0.33) & 31/96 (0.32) & 33/70 (0.47) & 44/135 (0.33) \\
+Other LLM, subject-only key & 43/217 (0.20) & 30/96 (0.31) & 20/70 (0.29) & 35/135 (0.26) \\
+Wikipedia text PPMI-SVD & 71/217 (0.33) & 39/96 (0.41) & 35/70 (0.50) & 52/135 (0.39) \\
+Wikipedia link-graph SVD & 70/217 (0.32) & 38/96 (0.40) & 39/70 (0.56) & 41/135 (0.30) \\
+Wikidata SVD & 72/217 (0.33) & 40/96 (0.42) & 35/70 (0.50) & 37/135 (0.27) \\
+Wikidata SVD, benchmark properties removed & 45/217 (0.21) & 32/96 (0.33) & 21/70 (0.30) & 30/135 (0.22) \\
+GloVe 6B (mean of word vectors) & 21/217 (0.10) & 19/96 (0.20) & 10/70 (0.14) & 20/135 (0.15) \\
+Random codes & 23/217 (0.11) & 19/96 (0.20) & 8/70 (0.11) & 12/135 (0.09) \\
+Text PPMI-SVD, entities shuffled & 19/217 (0.09) & 14/96 (0.15) & 8/70 (0.11) & 15/135 (0.11) \\
+\bottomrule
+\end{tabular}

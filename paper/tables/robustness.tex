@@ -1,0 +1,15 @@
+\begin{tabular}{lcccccc}
+\toprule
+Donor & Smol$\to$Qwen, 3 splits & Qwen$\to$Smol, 3 splits & Qwen$\to$Falcon & Falcon$\to$Qwen & Qwen$\to$Falcon, zero-shot & Falcon$\to$Qwen, zero-shot \\
+\midrule
+Self-swap (ceiling) & 0.707 (0.69--0.72) & 0.667 (0.65--0.68) & 0.581 & 0.693 & 0.481 & 0.560 \\
+Other LLM, in-context key & 0.651 (0.61--0.68) & 0.569 (0.56--0.57) & 0.572 & 0.561 & 0.392 & 0.345 \\
+Wikipedia text PPMI-SVD & 0.619 (0.59--0.64) & 0.571 (0.54--0.60) & 0.558 & 0.605 & 0.152 & 0.206 \\
+Wikipedia link-graph SVD & 0.572 (0.56--0.58) & 0.511 (0.48--0.53) & 0.504 & 0.575 & 0.155 & 0.225 \\
+Wikidata SVD & 0.537 (0.53--0.55) & 0.508 (0.48--0.52) & 0.446 & 0.492 & 0.117 & 0.136 \\
+Random codes & 0.064 (0.05--0.08) & 0.069 (0.06--0.07) & 0.059 & 0.068 & 0.025 & 0.009 \\
+\midrule
+PPMI $-$ LLM donor (micro) & -0.032 & +0.001 & -0.014 & +0.044 & -0.241 & -0.139 \\
+Test swaps per run & 921/952/1041 & 921/952/1041 & 661 & 661 & 316 & 316 \\
+\bottomrule
+\end{tabular}

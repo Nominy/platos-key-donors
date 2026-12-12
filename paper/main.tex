@@ -1,0 +1,470 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{natbib}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\usepackage{xcolor}
+\usepackage{caption}
+\captionsetup{font=small}
+
+\title{Plato's Key from Corpus Statistics:\texorpdfstring{\\}{ }
+Gradient-Free Entity Vectors Rotate into an LLM's Factual Keys}
+\author{Vladyslav Sapkovych}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Plato's Key showed that one LLM's factual-recall key, mapped by a closed-form rotation and a global scale, makes a
+second LLM retrieve the donor subject's fact. We ask whether the donor needs to be an LLM at all. Keeping the protocol
+and a frozen recipient, we replace the donor key with gradient-free entity vectors built by factorising Wikipedia
+mention-context counts, Wikipedia links, or Wikidata statements. On a 26-relation benchmark with three-shot prompts,
+the Wikipedia text donor reaches 59.1\% and 53.9\% transfer into Qwen2.5-3B and SmolLM3-3B, against 60.7\% and
+56.4\% for the other LLM's key. These pooled comparisons do not establish equivalence. In the two three-shot model
+pairs, across the reported runs, the LLM donor leads by 2--19 points when each relation with at least five test
+swaps is weighted equally. On within-relation donor answers absent from map fitting, the text donor's estimated deficit is
+10--21 points. It transfers more often when a linear probe decodes the donor answer. On the zero-shot Qwen/Falcon
+sample, the text donor trails by 14--24 points; that comparison also changes the fitting and test samples.
+The recipient's weights still do the retrieval. The result shows that corpus counts can supply a useful donor
+signal, not that the static donor and the LLM use the same mechanism.
+\end{abstract}
+
+\section{Introduction}
+Plato's Key \citep{cheng2026platoskey} showed that the subject representation one LLM builds during factual recall
+can be moved into a different LLM with a single orthogonal rotation and a global scale, after which the recipient
+retrieves the donor subject's fact. The authors read this as functional evidence for convergent representations
+\citep{huh2024platonic}. Both sides of their map are LLMs trained by gradient descent, which leaves open what the
+donor actually has to supply. We test whether a representation built by counting and factorising, without gradient
+descent, can provide a useful donor signal.
+
+We test this directly. We keep the Plato's Key protocol (closed-form rotation and scale, last-subject-token swap at a
+recipient layer, held-out subjects, transfer judged by greedy generation) and replace the donor LLM by four
+gradient-free entity representations built from Wikipedia and Wikidata: a PPMI-SVD of words around subject mentions,
+an SVD of the Wikipedia link graph, an SVD of Wikidata statements, and the same without the statements that directly
+encode benchmark answers. Two LLMs from different developers, Qwen2.5-3B and SmolLM3-3B-Base, serve as recipient and
+LLM donor for each other on the 26 factual relations of \citet{hernandez2024lre}; a second pair replaces SmolLM3 with
+Falcon3-3B-Base. We run two additional Qwen/SmolLM3 splits with a broader subject-coverage filter and evaluate the
+Qwen/Falcon pair with zero-shot prompts on its own jointly recalled sample.
+
+\begin{itemize}
+\item On pooled held-out swaps, the text donor reaches 59.1\% and 53.9\% against 60.7\% and 56.4\%
+for the other LLM's key. Across the three-shot runs the text-minus-LLM estimate ranges from $-6.2$ to $+4.4$
+points; one of eight donor-clustered 95\% intervals excludes zero. Link-graph and Wikidata donors score below the
+text donor; random and shuffled baselines and the relation centroid score 5--12\%.
+\item On the main split, the LLM donor leads by 6--13 points in the unweighted mean over the 18 relations with
+at least five swaps. On donor answers absent from the map's training facts, the text donor reaches 17--20\%
+against 30--37\% for the LLM donor. Across both three-shot model pairs, when the linear probe misses the answer,
+text-donor transfer is 16--24\% and LLM-donor transfer is 32--39\%.
+\item In the same-relation substitute control, a third subject with a different answer yields the intended donor's
+answer in 0.8--2.4\% of swaps and its own answer in 53--64\%. This measures answer specificity, not entity identity.
+\item The text donor recovers dark memories at numerically similar or higher rates on the selected fact sets.
+Ridge regression gives no consistent improvement in pooled transfer over the rotation.
+\item With zero-shot prompts, the text donor reaches 15--21\% against 35--39\% for the LLM donor in the
+Qwen/Falcon pair. The fitting and test samples differ from the three-shot samples, so this is not an isolated
+prompt-format effect.
+\end{itemize}
+
+The recipient is a gradient-trained LLM, and its weights perform the retrieval. In this protocol, Wikipedia counts
+supply enough information to steer the recipient toward the intended answer on many held-out subjects, particularly
+when that answer occurred among the map's training facts. This does not establish that gradient descent learns the
+same mechanism, nor does it test whether other static representations can improve transfer on unseen answers.
+
+\section{Related work}
+\paragraph{Cross-model representation transfer.}
+The Platonic Representation Hypothesis \citep{huh2024platonic} argues that networks trained on different data and
+objectives converge toward a shared representation, usually measured with similarity indices such as mutual
+nearest neighbours or CKA \citep{kornblith2019cka}. Plato's Key \citep{cheng2026platoskey} turns similarity into a
+functional test: a closed-form rotation and one global scale map one LLM's factual-recall key into another LLM, which
+then retrieves the donor's fact. \citet{fung2026stress} show that the transfer survives when the two LLMs are trained on
+different languages. Both studies use gradient-trained LLMs on both sides of the map; we replace the donor with
+representations that involve no gradient descent.
+
+\paragraph{Static vectors inside pretrained language models.}
+The closest precedent is E-BERT \citep{poerner2020ebert}, which aligns Wikipedia2Vec entity vectors
+\citep{yamada2016wikipedia2vec} to BERT's wordpiece embedding space with a linear map and feeds them in place of input
+embeddings, improving factual question answering. ERNIE \citep{zhang2019ernie} and KnowBert \citep{peters2019knowbert}
+inject knowledge-graph entity embeddings with additional training. Our setting differs in three ways: the donors are
+count-based and factorised by SVD rather than trained by stochastic gradient descent (Wikipedia2Vec is a skip-gram
+model); the vector replaces a \emph{mid-layer} residual-stream state at the last subject token rather than an input
+embedding; and the comparison is a causal swap evaluated head-to-head against LLM donors and controls under the
+Plato's Key protocol.
+
+\paragraph{What count-based vectors encode.}
+Word2vec's skip-gram objective implicitly factorises a shifted PMI matrix \citep{levy2014neural}, and PPMI with SVD is a
+strong distributional baseline when tuned \citep{levy2015improving}. Distributional vectors linearly encode relational
+regularities \citep{mikolov2013regularities} and referential attributes of entities such as a country's capital or a
+person's nationality \citep{gupta2015distributional}. Orthogonal maps between independently built embedding spaces are
+standard in bilingual lexicon induction \citep{xing2015orthogonal,conneau2018muse}. A central question for our results
+is therefore whether transfer reflects more than such linear attribute decodability; Section~\ref{sec:linear}
+addresses it directly.
+
+\paragraph{Factual recall in transformers.}
+Factual recall behaves like a key--value lookup: early-to-middle layers build a subject representation at the last
+subject token, and later MLP and attention layers read attributes from it
+\citep{geva2021ffn,meng2022rome,geva2023dissecting}. For several relations the read-out is well approximated by a
+linear map on the subject representation \citep{hernandez2024lre}, whose relation set we use. LLMs also store facts
+they fail to generate \citep{gekhman2025insideout}; Plato's Key showed that a rotated donor key can unlock some of
+these ``dark memories''.
+
+\section{Method}
+\label{sec:method}
+
+\subsection{Protocol}
+We follow Plato's Key. A \emph{recipient} LLM $B$ is prompted with a fact $f$ about subject $s_f$ (``The capital city of
+Germany is''). We take a donor representation $z(g)$ of a different subject $s_g$ from the same relation with a
+different answer, map it into $B$'s residual stream at layer $\ell_B$,
+\begin{equation}
+\hat z_B(g) = \mu_B + s\,R\,\bigl(z(g) - \mu_A\bigr),\qquad R = UV^{\top},\quad
+\tilde Z_B \tilde Z_A^{\top} = U\Sigma V^{\top},\quad s = \frac{\lVert \tilde Z_B\rVert_F}{\lVert \tilde Z_A\rVert_F},
+\end{equation}
+and overwrite $B$'s hidden state at the last token of $s_f$ (during the prompt pass only). The swap succeeds if $B$
+greedily generates $g$'s answer. $\mu$ and $\tilde Z$ are means and centred matrices over training facts; when the
+donor has fewer dimensions than $B$, $R$ is semi-orthogonal \citep{schonemann1966procrustes}. The map is fit once
+across all relations, in closed form, on eligible training facts that both LLMs recall. We select each rotation
+configuration by validation swap accuracy and report its held-out test accuracy.
+
+\subsection{Facts, prompts and models}
+We use the 26 factual relations of the LRE benchmark \citep{hernandez2024lre}: 9{,}675 unique (subject, answer) facts
+over 8{,}523 subjects, one prompt template per relation. Our main recipients are Qwen2.5-3B \citep{qwen2025qwen25} and
+SmolLM3-3B-Base \citep{smollm3}; Falcon3-3B-Base \citep{falcon3} is a third family. Unlike Plato's Key we prepend three
+demonstrations per relation (taken from training-split subjects, which are excluded from evaluation), because
+SmolLM3-Base recalls only 13\% of facts zero-shot versus 57\% with demonstrations.
+A fact is recalled when the greedy continuation starts with the normalised answer.
+
+In the main Qwen/SmolLM3 run, eligibility requires that both models recall the fact and that all five static donors
+(including GloVe) cover its subject. We exclude demonstration facts. The 3{,}293 eligible facts are split by a hash of
+the subject into train/validation/test (target proportions 60/12/28\%; actual counts 1{,}960/411/922). Each
+validation or test fact $f$ with an eligible match receives one donor fact $g$ drawn uniformly from the same split
+and relation, with a different subject and normalised answer. This gives 407 validation and 921 test swaps.
+The coverage requirements for other runs are specified in Section~\ref{sec:robust}.
+
+Donor subjects can recur (550 distinct subjects in the main test swaps), and relations contribute unequal swap
+counts. We report micro accuracy (each swap weighted equally) with 95\% intervals from 2{,}000 donor-subject
+bootstrap resamples; paired differences use the same resample for both donors. We also report the unweighted mean
+over relations with at least five test swaps (18 in the main run), micro accuracy on swaps from relations with at
+least ten distinct donor answers in the test swaps (557 in the main run, ``hi-card''), and micro accuracy split by
+whether $g$'s normalised answer occurs in the training facts of its relation (``seen'' versus ``unseen'').
+
+\subsection{Validation search}
+In the main Qwen/SmolLM3 runs, the layer grids are $2,4,\ldots,24$ for the recipient and
+$4,8,\ldots,24$ for the LLM donor.
+Static donors search the same recipient layers, with 128, 256, or 512 dimensions, skipping sizes above the
+available dimension (so GloVe uses 128 or 256). LLM rotation baselines use full-dimensional keys; PCA truncation
+is a separate ablation. The alternate seeds and both Qwen/Falcon prompt conditions instead use rounded fractions
+of each model's depth: 20--60\% in 5-point increments for recipient layers and 30--70\% in 10-point increments
+for LLM donor layers. Their static dimension grid is 256 and 512 where available. The recipient grid is shared
+within a run, not the overall search budget: the static and LLM donors search different second axes.
+For ridge maps we hold the rotation's selected layers and dimensions fixed and select the relative regularisation
+strength $\alpha$ from $\{10^{-3},10^{-2},10^{-1},1\}$ on validation swaps.
+
+\subsection{Donors}
+All static donors map a subject string to one vector, independent of the prompt.
+\begin{itemize}
+\item \textbf{Wikipedia text PPMI-SVD (no gradient descent).} We count words in $\pm10$-word windows around exact,
+case-sensitive, word-bounded mentions of the subject string in English Wikipedia (2023-11-01 snapshot), up to 1{,}000
+mentions per subject per shard. Subjects with at least five mentions are kept (8{,}147 of 8{,}523; median 85
+mentions); context words must occur with at least three subject strings. We compute PPMI with context-distribution smoothing
+0.75 \citep{levy2015improving}, a rank-512 randomised SVD \citep{halko2011randomized}, embeddings $U\Sigma^{1/2}$, and
+$\ell_2$-normalise rows.
+\item \textbf{Wikipedia link-graph SVD (no gradient descent).} Subjects are linked to English Wikipedia articles by
+exact title or one redirect, which covers 8{,}194 subjects after dropping disambiguation pages. From the
+\texttt{pagelinks} dump of
+1~December 2026 we take each article's out-link targets and in-linking articles (in-links capped at
+20{,}000 per article) as binary features, keep features shared by two or more articles and articles with at least
+three retained features, and apply the same PPMI-SVD.
+\item \textbf{Wikidata SVD (no gradient descent).} For the linked items we take all truthy item-valued statements
+\citep{vrandecic2014wikidata} and use (property, value) pairs and properties as binary features. We apply the same
+feature and row thresholds as for links, then PPMI-SVD. Because Wikidata states many benchmark answers directly, we
+also build \textbf{Wikidata-nobench}, which drops 27 properties whose values can answer an LRE relation
+(e.g.\ \texttt{P17} country, \texttt{P30} continent, \texttt{P106} occupation).
+\item \textbf{GloVe (shallow gradient descent).} The mean of 300-d GloVe 6B vectors \citep{pennington2014glove} of the
+subject's lower-cased tokens.
+\item \textbf{LLM donors (gradient descent).} The other LLM's hidden state at the last subject token of the
+donor fact's prompt (\emph{in-context key}), or of the context-free string ``Topic: $s$'' (\emph{subject-only key}).
+\end{itemize}
+
+\subsection{Controls}
+\textbf{Random codes} map a fixed Gaussian vector per subject. \textbf{Entity-shuffled} static donors permute vectors
+across subjects before fitting, destroying the subject--vector correspondence while keeping the vector distribution;
+the \textbf{shuffled rotation} for LLM donors permutes training rows. The \textbf{relation centroid} swaps in $B$'s own
+mean training key for the relation, which carries type but no entity. The \textbf{same-relation substitute} swaps in
+the mapped vector of a third subject $h$ (same relation, answer different from those of $f$ and $g$) and scores $g$'s
+answer; because $h$ differs from $g$ in both identity and answer, this measures \emph{within-relation answer
+specificity}, not unique entity identification. \textbf{64-code k-means} replaces each static vector by its cluster
+centroid, a compression ablation. A \textbf{ridge-regression map} with the recipient's spread restored
+\citep{cheng2026platoskey} tests whether relaxing the rotation constraint improves pooled transfer.
+Per-relation \textbf{linear probes} quantify answer decodability from the selected representations. The probes
+choose $\alpha$ from $\{10^{-3},10^{-2},10^{-1},1,10\}$ by pooled accuracy on validation facts.
+
+\subsection{Dark memories}
+Following Plato's Key, a held-out fact from the validation or test split is a \emph{dark memory} of $B$ when the
+donor LLM recalls it, $B$ does not, but $B$ ranks the correct answer first among up to 50 answers of the same relation
+by mean answer-token log-probability (we use only this one of their three checks). We exclude demonstration facts
+and require coverage by all static donors in the run. We swap the mapped donor vector of the \emph{same} subject
+into $B$ and count a recovery when $B$ then generates the correct answer.
+
+\section{Results}
+\label{sec:results}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\adjustbox{max width=\textwidth}{\input{tables/main.tex}}
+\caption{Transfer accuracy on held-out test swaps (921 per direction; donor $\rightarrow$ recipient). GD: whether
+the donor's parameters were fit by gradient descent. The interval resamples donor subjects (550 clusters). Macro
+averages the 18 relation-level accuracies for relations with $\geq 5$ test swaps; hi-card pools the 557 swaps from
+relations with $\geq 10$ distinct test donor answers. Self-swap is an empirical reference using the recipient's own
+key, not a theoretical upper bound.}
+\label{tab:main}
+\end{table}
+
+\subsection{Pooled transfer with a count-based donor}
+Table~\ref{tab:main} gives the ladder for both directions of the Qwen/SmolLM3 pair. The Wikipedia text PPMI-SVD
+vector of a subject, rotated into the recipient's layer-$\ell_B$ residual stream, makes the recipient produce the donor
+subject's answer in 59.1\% (Qwen recipient) and 53.9\% (SmolLM3 recipient) of test swaps. The other LLM's in-context
+key reaches 60.7\% and 56.4\%. The paired differences are $-1.6$ points $[-5.7, +2.6]$ and $-2.5$ points
+$[-6.7, +1.9]$ (donor-clustered bootstrap). Both intervals include zero but allow deficits of several points; neither
+comparison establishes equivalence. On the 557 high-cardinality swaps the differences are $-1.1$ $[-6.8, +4.4]$
+and $-0.5$ $[-5.6, +5.0]$ points.
+
+Weighting the 18 qualifying relations equally gives the LLM donor a larger advantage: text-donor macro accuracy
+is 48.2\% versus 54.7\% into Qwen and 41.3\% versus 54.6\% into SmolLM3 (Figure~\ref{fig:relations}).
+These macro averages do not cover all 26 relations. The high-cardinality comparison above instead pools swaps
+within a subset of relations; it is not a relation-weighted comparison.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/relations.pdf}
+\caption{Per-relation test transfer (relations with $\geq 5$ test swaps; swap counts in parentheses).}
+\label{fig:relations}
+\end{figure}
+
+The other gradient-free donors are lower. The link-graph SVD trails the LLM by $4.8$ $[0.5, 9.2]$ and $8.0$
+$[3.4, 12.6]$ points, Wikidata SVD by $7.9$ $[3.4, 12.3]$ and $8.1$ $[3.3, 12.7]$ points. Removing the 27
+Wikidata properties that directly state benchmark answers drops Wikidata transfer from 52.8\% to 37.4\% (Qwen
+recipient). The ablation removes directly answer-bearing properties but also changes the feature matrix and its
+factorisation. The remaining 37\% still exceeds the controls; we did not isolate which features support it.
+Mean-pooled GloVe vectors, with no dedicated vector for a multiword subject, reach 39.0\% and 34.3\%.
+
+The non-specific baselines are much lower: random codes 5--8\%, entity-shuffled static donors 5--8\%, a shuffled
+LLM rotation 6--9\%, and the recipient's relation centroid 11--12\%. The fitting procedure and the relation
+centroid alone do not reproduce the transfer rates of the correctly paired donor vectors.
+
+The donor LLM's subject-only key (``Topic: $s$'', no relation or demonstrations) is $2.4$ $[-0.2, +4.9]$ and $2.3$
+$[0.2, 4.6]$ points below its in-context key, a smaller gap than between the static donors.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/dims.pdf}
+\caption{Test transfer accuracy at 16, 64, 256 and 512 dimensions. LLM-to-LLM maps are refit in the top-$k$
+principal components of both training key spaces and projected back into the recipient space. Static maps use the
+leading $k$ SVD dimensions and the full recipient space. Layers are fixed at the selected configurations.}
+\label{fig:dims}
+\end{figure}
+
+\subsection{Dimensionality}
+Figure~\ref{fig:dims} shows little additional transfer above 256 dimensions for the text and LLM donors in these runs.
+At 16 dimensions the text donor transfers more often than the PCA-reduced LLM configuration
+(25.2\% versus 20.5\% into Qwen; 32.9\% versus 16.4\% into SmolLM3). The two ablations differ in that the
+static map does not reduce the recipient space. For comparison, Plato's Key reports
+that 256 PCs of the LLM key retain 74\% of full-key transfer; here they retain 99\% and 98\%. We did not isolate the
+cause of this difference (prompts, relations and models all differ).
+
+\begin{table}[t]
+\centering
+\small
+\adjustbox{max width=\textwidth}{\input{tables/controls.tex}}
+\caption{Ablations and controls (test transfer accuracy). Ridge: ridge regression from donor to recipient with the
+recipient's spread restored, $\alpha$ selected on validation. Same-relation substitute: swap in the vector of a third
+subject of the same relation whose answer differs from both the target's and the intended donor's. The two rows score
+against the intended donor's answer and the substitute's own answer. Swaps without an eligible substitute are omitted.}
+\label{tab:controls}
+\end{table}
+
+\subsection{Answer specificity}
+\label{sec:specificity}
+In the three-shot comparisons in Table~\ref{tab:controls}, the same-relation substitute yields the intended
+donor's answer in 0.8--2.4\% of eligible swaps for the text and LLM donors, and its \emph{own} answer in 53--64\%.
+Changing the vector thus changes which answer is favoured within the same relation. Because different subjects
+can share an answer, this does not show that the recipient identifies a particular entity. Compressing the text donor to
+64 $k$-means centroids gives 31--35\% transfer on the main split, versus 54--59\% without compression.
+
+\subsection{Transfer on seen and unseen answers}
+\label{sec:linear}
+\begin{table}[t]
+\centering
+\small
+\adjustbox{max width=\textwidth}{\input{tables/seen.tex}}
+\caption{Transfer split by whether the donor subject's answer occurs among the training facts of its relation
+(753 seen, 168 unseen swaps for the Qwen/SmolLM3 pair). Probe: accuracy of a per-relation linear ridge classifier that
+predicts a test subject's answer from the same representation, on the 757 test facts with a seen answer (a probe
+cannot output unseen answers). The self-swap row's probe is fit on the recipient's own key.}
+\label{tab:seen}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\adjustbox{max width=\textwidth}{\input{tables/linear.tex}}
+\caption{Transfer accuracy on swaps whose donor subject's answer the per-relation linear probe decodes correctly
+($\checkmark$) or not ($\times$) from the same representation, and the fraction of swaps on which probe and transfer
+agree.}
+\label{tab:linear}
+\end{table}
+
+The rotation is fit on training facts. 168 of the 921 test swaps have a donor answer that never occurs among the
+training facts of its relation (e.g.\ a capital city the map never saw). Table~\ref{tab:seen} splits transfer on this
+axis. On seen answers the point estimates are close (67.9\% versus 67.6\%, and 62.2\% versus 60.7\%); both
+paired intervals contain zero. On unseen answers the text donor scores 19.6\% versus 29.8\%
+(difference $-10.1$ $[-17.2, -3.1]$) and 16.7\% versus
+36.9\% ($-20.2$ $[-28.6, -12.2]$). Wikidata SVD drops to 8--10\%, and the random-code control to 0--2\%. The recipient
+itself, swapping its own key of the donor subject, reaches 49--55\% on these swaps.
+
+On test facts with a seen answer, the per-relation ridge probe predicts the answer correctly in 88.4\% of cases
+from text PPMI-SVD vectors, compared with 85.1\% and 85.2\% from the LLM keys. In Table~\ref{tab:linear}, static donors
+transfer more often when the probe succeeds: 74.3\% versus 18.7\% for text PPMI-SVD into Qwen, and 75.2\% versus
+8.1\% for Wikidata SVD. For the LLM donor the gap is smaller (73.3\% versus 32.4\%), and for the recipient's own
+key smaller still (76.9\% versus 51.3\%). Probe failures include unseen answers, which the probe cannot predict.
+This association is consistent with distributional attribute decoding \citep{gupta2015distributional}, but does not
+show that the recipient uses the probe's decision rule or that the static vectors lack information about unseen answers.
+
+\subsection{Ridge regression and pooled transfer}
+Replacing the orthogonal map by ridge regression with the recipient's spread restored
+(Table~\ref{tab:controls}) changes text-donor transfer by $-2.4$, $+2.0$, $+0.3$ and $-3.9$ points across the four
+directions, and LLM-donor transfer by $-1.4$, $+3.0$, $+2.3$ and $-4.1$ points. At the selected configurations,
+ridge does not consistently improve pooled transfer. This pooled comparison does not establish whether relaxing
+orthogonality changes the unseen-answer deficit.
+
+\begin{table}[t]
+\centering
+\small
+\adjustbox{max width=\textwidth}{\input{tables/dark.tex}}
+\caption{Dark memories: held-out facts that the donor LLM recalls and the recipient does not generate but ranks first
+among same-relation answers. Entries count recoveries (the recipient generates the correct answer after the swap of
+the same subject's mapped donor vector).}
+\label{tab:dark}
+\end{table}
+
+\subsection{Dark memories}
+Table~\ref{tab:dark} applies the swap to the recipient's dark memories. Text PPMI-SVD recovers 71 of 217 (Qwen) and
+39 of 96 (SmolLM3), against 71 and 31 for the LLM donor's in-context key; in the Qwen/Falcon pair it recovers 35 of 70
+(Qwen) and 52 of 135 (Falcon), against 33 and 44. Random codes and entity-shuffled text donors recover 9--20\%
+on these preselected facts. In the main pair the text donor recovers 22--24 points more than these controls into Qwen
+and 21--26 points more into SmolLM3. These counts describe recovery on the selected fact sets; they do not
+establish equal recovery rates or show that the donors recover the same individual facts.
+
+\subsection{Robustness: splits, a third model family, and zero-shot prompts}
+\label{sec:robust}
+
+\begin{table}[t]
+\centering
+\small
+\adjustbox{max width=\textwidth}{\input{tables/robustness.tex}}
+\caption{Test transfer (micro) across conditions. ``3 splits'': the mean and range over the main run and two
+different subject-hash splits; the latter also use a broader coverage filter and a different validation grid.
+Qwen/Falcon: 2{,}329 eligible facts with three-shot prompts (1{,}383 for fitting), versus 1{,}176 without
+demonstrations (705 for fitting). Three-shot eligibility requires coverage by all five static donors, versus three
+in the zero-shot condition.}
+\label{tab:robust}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\adjustbox{max width=\textwidth}{\input{tables/main_falcon.tex}}
+\caption{The ladder of Table~\ref{tab:main} for the Qwen2.5-3B/Falcon3-3B pair (661 test swaps per direction).}
+\label{tab:falcon}
+\end{table}
+
+\paragraph{Splits.} The two additional Qwen/SmolLM3 runs require coverage only by text PPMI-SVD, the link graph
+and unfiltered Wikidata (3{,}577 eligible facts rather than 3{,}293). They also change the subject hash, donor
+pairings and validation grid, so Table~\ref{tab:robust} does not isolate a seed effect. The pooled text-minus-LLM
+differences are $-1.6$, $-6.2$ $[-9.9, -2.3]$ and $-1.9$ points into Qwen, and $-2.5$, $+0.6$ and $+2.2$
+into SmolLM3. One of the six intervals excludes zero. The unseen-answer estimates favour the LLM donor by
+10--21 points, with all six intervals excluding zero; on seen answers the estimates range from 3 points in favour
+of the LLM donor to 8 in favour of the text donor. The LLM donor's macro advantage is 9--19 points in the
+two additional splits.
+
+\paragraph{A third model family.} With Falcon3-3B-Base paired
+with Qwen2.5-3B (Table~\ref{tab:falcon}), the text donor reaches 60.5\% into Qwen against 56.1\% for Falcon's key
+($+4.4$ $[-0.3, +9.2]$) and 55.8\% into Falcon against 57.2\% for Qwen's key ($-1.4$ $[-6.0, +3.2]$). The link-graph
+donor is again a few points lower, Wikidata lower still, and controls stay at 6--12\%. On seen answers the text donor
+is ahead into Qwen ($+7.0$ $[+1.8, +12.0]$), while the difference into Falcon is $+0.4$ $[-4.3, +4.9]$ points.
+The unseen-answer estimates also favour the LLM donor ($-9.8$ and $-10.8$ points for the text donor), but only
+102 swaps per direction have unseen answers and neither interval excludes zero ($[-22.1, +3.4]$ and
+$[-26.3, +5.8]$). The LLM donor's macro advantage is 1.9 points into Qwen and 6.9 into Falcon.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/trainsize.pdf}
+\caption{Test transfer against the number of training facts the map is fit on (Qwen/SmolLM3, three-shot prompts).
+Smaller training sets are random subsets of whole training subjects (one draw); the configuration (layers,
+dimensionality) is the one selected with the full training set, and the test swaps are unchanged.}
+\label{fig:trainsize}
+\end{figure}
+
+\paragraph{Zero-shot prompts.} We select Qwen/Falcon because it has the most jointly recalled, donor-covered
+facts of the three pairs without demonstrations. Of the 1{,}176 eligible facts, 705 are used to fit maps, and
+the held-out test facts yield 316 swaps per direction (Table~\ref{tab:robust}). The text donor reaches 20.6\%
+into Qwen and 15.2\% into Falcon, against 34.5\% and 39.2\% for the other LLM's key: differences of
+$-13.9$ $[-21.3, -6.5]$ and $-24.1$ $[-30.8, -17.5]$ points. Link-graph donors reach 15.5--22.5\% and
+Wikidata donors 11.7--13.6\%; random codes reach 1--3\% and self-swap reaches 48--56\%. The three static donors
+leave the recipient's original answer in place in 43--61\% of zero-shot swaps, against 31--34\% for the LLM
+donor. The same three static donors retain the original answer in 21--32\% of the three-shot Qwen/Falcon swaps.
+
+The three-shot Qwen/Falcon maps use 1{,}383 fitting facts and are evaluated on 661 test swaps per direction.
+Besides the prompts, the recall and coverage filters, fitting sample, and evaluation pairs differ between the
+three-shot and zero-shot runs. Figure~\ref{fig:trainsize} shows a separate ablation on \emph{three-shot
+Qwen/SmolLM3}: at 700 fitting facts the text donor trails by 5.6 and 7.2 points, versus 1.6 and 2.5 at the full
+1{,}960 facts. At roughly 250 facts it trails by 11.6 points into Qwen (11.7 on a second draw) but only 1.7
+into SmolLM3. This ablation shows sensitivity to the fitting sample in a different model pair. It does not
+attribute any fraction of the Qwen/Falcon zero-shot gap to training-set size.
+
+\section{Limitations}
+\begin{itemize}
+\item \textbf{The recipient does the retrieval.} The swap steers a gradient-trained recipient. In the main
+evaluation, the recipient already recalls the donor fact in its own prompt.
+\item \textbf{Seen-answer dependence.} Three-shot text-donor point estimates on unseen answers are 10--21 points
+below LLM-donor estimates; the Falcon-pair unseen-answer intervals include zero. The swaps measure answer
+specificity within a relation, not entity identity.
+\item \textbf{Benchmark answers in corpus features.} Wikidata states many answers directly; removing selected
+properties reduces transfer. Wikipedia prose can also contain benchmark answers near subject mentions. The
+subject split does not remove test entities or facts from the donor corpora.
+\item \textbf{Scale and scope.} We study three 3B-parameter models and 26 relations with one template each. The main
+split has 921 swaps per direction and tests differences only on jointly recalled, donor-covered facts. The static
+map does not use a donor LLM's activations, but the protocol still uses that LLM to define eligibility.
+\item \textbf{Prompt format.} On the Qwen/Falcon zero-shot sample (316 test swaps per direction), the text donor
+is 14--24 points below the LLM donor. The corresponding three-shot condition uses different fitting and test samples;
+we cannot isolate the effect of removing demonstrations.
+\item \textbf{Evaluation.} Greedy prefix matching against one normalised gold string can miss valid aliases.
+Dark-memory candidates use one of Plato's Key's three criteria.
+\item \textbf{Selection.} Donor families share a recipient layer grid within each run but not the same search
+budget. The alternate Qwen/SmolLM3 runs change the eligibility filter and the grids as well as the split.
+\end{itemize}
+
+\section{Conclusion}
+A rotation and a scale can map count-based Wikipedia vectors into a frozen LLM well enough to steer factual
+recall on held-out subjects. In the three-shot runs, the text donor's pooled transfer is close to the LLM donor's,
+especially for answers seen during map fitting; this does not establish equivalence. LLM donors score higher when
+qualifying relations are weighted equally, and the advantages are larger on unseen answers in the main model pair
+and on the Qwen/Falcon zero-shot sample. Cross-model transfer alone does not establish convergent
+\emph{mechanisms}: a donor derived from corpus counts can also drive the recipient's factual retrieval.
+
+\paragraph{Reproducibility.}
+\href{https://github.com/Nominy/platos-key-donors}{Experiment code on GitHub},
+\href{https://huggingface.co/datasets/Nafty/platos-key-benchmark}{benchmark dataset on Hugging Face}, and
+\href{https://huggingface.co/Nafty/platos-key-donors}{donor artifacts on Hugging Face}.
+
+\bibliographystyle{plainnat}
+\begingroup
+\raggedright
+\bibliography{refs}
+\endgroup
+\end{document}

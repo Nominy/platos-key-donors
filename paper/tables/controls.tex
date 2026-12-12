@@ -1,0 +1,18 @@
+\begin{tabular}{lcccccccc}
+\toprule
+ & \multicolumn{2}{c}{SmolLM3-3B $\rightarrow$ Qwen2.5-3B} & \multicolumn{2}{c}{Qwen2.5-3B $\rightarrow$ SmolLM3-3B} & \multicolumn{2}{c}{Falcon3-3B $\rightarrow$ Qwen2.5-3B} & \multicolumn{2}{c}{Qwen2.5-3B $\rightarrow$ Falcon3-3B} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9}
+Donor & LLM donor & text PPMI-SVD & LLM donor & text PPMI-SVD & LLM donor & text PPMI-SVD & LLM donor & text PPMI-SVD \\
+\midrule
+As selected (rotation) & 0.607 & 0.591 & 0.564 & 0.539 & 0.561 & 0.605 & 0.572 & 0.558 \\
+Ridge regression map, rescaled & 0.593 & 0.567 & 0.594 & 0.559 & 0.584 & 0.608 & 0.531 & 0.519 \\
+Entity-shuffled donor / shuffled rotation & 0.092 & 0.050 & 0.064 & 0.058 & 0.068 & 0.068 & 0.057 & 0.070 \\
+64-code k-means compression & -- & 0.307 & -- & 0.345 & -- & -- & -- & -- \\
+Top 256 components & 0.602 & 0.579 & 0.553 & 0.535 & -- & -- & -- & -- \\
+Top 64 components & 0.476 & 0.474 & 0.419 & 0.507 & -- & -- & -- & -- \\
+Top 16 components & 0.205 & 0.252 & 0.164 & 0.329 & -- & -- & -- & -- \\
+\midrule
+Same-relation substitute $\to$ intended answer & 0.008 & 0.011 & 0.009 & 0.012 & 0.024 & 0.015 & 0.012 & 0.017 \\
+Same-relation substitute $\to$ its own answer & 0.640 & 0.591 & 0.582 & 0.532 & 0.566 & 0.618 & 0.580 & 0.575 \\
+\bottomrule
+\end{tabular}

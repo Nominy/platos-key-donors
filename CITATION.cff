@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Please cite the preprint when using these experiments, vectors or data."
+title: "Plato's Key from Corpus Statistics: Gradient-Free Entity Vectors Rotate into an LLM's Factual Keys"
+authors:
+  - family-names: Sapkovych
+    given-names: Vladyslav
+repository-code: "https://github.com/Nominy/platos-key-donors"
+url: "https://github.com/Nominy/platos-key-donors/blob/main/paper/main.pdf"
