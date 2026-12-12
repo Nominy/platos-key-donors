@@ -1,4 +1,5 @@
 cff-version: 1.2.0
+license: MIT
 message: "Please cite the preprint when using these experiments, vectors or data."
 title: "Plato's Key from Corpus Statistics: Gradient-Free Entity Vectors Rotate into an LLM's Factual Keys"
 authors:

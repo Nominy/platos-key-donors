@@ -1,6 +1,6 @@
 # Plato’s Key from Corpus Statistics
 
-**Vladyslav Sapkovych** · [Preprint (PDF)](paper/main.pdf) · [Vectors and fitted maps](https://huggingface.co/Nafty/platos-key-donors) · [Benchmark and results](https://huggingface.co/datasets/Nafty/platos-key-benchmark) · [Reproduction guide](REPRODUCE.md)
+**Vladyslav Sapkovych** · [Blog post](https://nafty.is-a.dev/posts/platos-key/) · [Preprint (PDF)](paper/main.pdf) · [Vectors and fitted maps](https://huggingface.co/Nafty/platos-key-donors) · [Benchmark and results](https://huggingface.co/datasets/Nafty/platos-key-benchmark) · [Reproduction guide](REPRODUCE.md)
 
 Qwen reads “The capital city of Italy is” and answers **Rome**. Replace the hidden state at *Italy* with a mapped Wikipedia vector for *Canada* and it answers **Ottawa**. Ask for the largest city instead, use the same vector, and it answers **Toronto**.
 
@@ -41,6 +41,10 @@ for donor in ('text_ppmi', 'llm_donor'):
 
 Vladyslav Sapkovych. *Plato’s Key from Corpus Statistics: Gradient-Free Entity Vectors Rotate into an LLM’s Factual Keys.* Preprint, December 2026. [Citation metadata](CITATION.cff).
 
-This study builds on [Plato’s Key](https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key) and the [LRE factual relations](https://github.com/evandez/relations). The [dataset card](https://huggingface.co/datasets/Nafty/platos-key-benchmark) and [model card](https://huggingface.co/Nafty/platos-key-donors) credit the original sources and list their terms. No blanket license is granted for the original code or paper.
+This study builds on [Plato’s Key](https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key) and the [LRE factual relations](https://github.com/evandez/relations).
+
+## License
+
+The code and its documentation are available under the [MIT License](LICENSE). This grant does not cover the preprint, figures, datasets or model artifacts. See the [dataset card](https://huggingface.co/datasets/Nafty/platos-key-benchmark) and [model card](https://huggingface.co/Nafty/platos-key-donors) for sources and terms.
 
 **Built with Qwen.** The Falcon experiment is built using artificial intelligence technology from the Technology Innovation Institute.
